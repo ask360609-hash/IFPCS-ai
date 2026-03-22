@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CyberGuard AI — Cybersecurity Training Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f4f8;min-height:100vh;}
+
+    /* NAV */
+    nav{background:#042C53;padding:0 32px;display:flex;align-items:center;height:56px;position:sticky;top:0;z-index:100;}
+    .nav-logo{display:flex;align-items:center;gap:10px;margin-right:40px;}
+    .nav-logo-icon{width:32px;height:32px;background:#378ADD;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+    .nav-logo-icon svg{width:18px;height:18px;fill:white;}
+    .nav-logo-text{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;}
+    .nav-links{display:flex;gap:4px;flex:1;}
+    .nav-link{padding:7px 16px;font-size:13px;color:#85B7EB;border-radius:6px;cursor:pointer;font-weight:500;transition:all 0.2s;}
+    .nav-link.active,.nav-link:hover{background:rgba(55,138,221,0.2);color:white;}
+    .nav-user{display:flex;align-items:center;gap:8px;}
+    .nav-avatar{width:32px;height:32px;border-radius:50%;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;}
+    .nav-username{font-size:13px;color:#85B7EB;}
+
+    /* PAGES */
+    .page{display:none;padding:28px 32px;}
+    .page.active{display:block;}
+
+    /* DASHBOARD */
+    .page-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#1a2332;margin-bottom:4px;}
+    .page-sub{font-size:13px;color:#6b7280;margin-bottom:24px;}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+    .metric{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;}
+    .metric-label{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+    .metric-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:#1a2332;}
+    .metric-sub{font-size:11px;margin-top:4px;}
+    .up{color:#3B6D11;} .down{color:#A32D2D;} .mid{color:#854F0B;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+    .card{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:18px;}
+    .card-title{font-size:14px;font-weight:500;color:#1a2332;margin-bottom:16px;}
+    .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .bar-label{font-size:12px;color:#6b7280;width:100px;flex-shrink:0;}
+    .bar-track{flex:1;height:7px;background:#f0f4f8;border-radius:4px;overflow:hidden;}
+    .bar-fill{height:100%;border-radius:4px;}
+    .bar-pct{font-size:12px;font-weight:500;color:#1a2332;width:34px;text-align:right;}
+    .emp-table{width:100%;border-collapse:collapse;}
+    .emp-table th{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#6b7280;padding:0 0 12px;text-align:left;font-weight:500;}
+    .emp-table td{font-size:13px;padding:10px 0;border-top:1px solid #f0f4f8;color:#1a2332;vertical-align:middle;}
+    .badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+    .b-safe{background:#EAF3DE;color:#3B6D11;}
+    .b-mid{background:#FAEEDA;color:#854F0B;}
+    .b-risk{background:#FCEBEB;color:#A32D2D;}
+    .mini-bar{width:64px;height:5px;background:#f0f4f8;border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;}
+    .mini-fill{height:100%;border-radius:3px;}
+
+    /* CHAT PAGE */
+    .chat-wrap{display:flex;gap:16px;height:520px;}
+    .chat-sidebar{width:220px;background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;}
+    .chat-sidebar-title{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#6b7280;margin-bottom:8px;font-weight:500;}
+    .topic-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background 0.15s;}
+    .topic-item:hover,.topic-item.active{background:#EFF6FF;}
+    .topic-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .topic-name{font-size:13px;color:#1a2332;font-weight:500;}
+    .topic-pct{font-size:11px;color:#6b7280;}
+    .chat-main{flex:1;background:white;border:1px solid #e5e7eb;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;}
+    .chat-header{padding:14px 18px;border-bottom:1px solid #f0f4f8;display:flex;align-items:center;gap:10px;}
+    .chat-header-icon{width:36px;height:36px;background:#042C53;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+    .chat-header-icon svg{width:20px;height:20px;fill:white;}
+    .chat-header h3{font-size:14px;font-weight:500;color:#1a2332;}
+    .chat-header p{font-size:11px;color:#6b7280;}
+    .online-dot{width:7px;height:7px;border-radius:50%;background:#639922;margin-left:auto;}
+    .messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+    .msg{display:flex;gap:8px;max-width:85%;}
+    .msg.user{flex-direction:row-reverse;align-self:flex-end;}
+    .bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;color:#1a2332;}
+    .msg.bot .bubble{background:#f8fafc;border:1px solid #e5e7eb;border-radius:4px 14px 14px 14px;}
+    .msg.user .bubble{background:#042C53;color:white;border-radius:14px 4px 14px 14px;}
+    .msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;}
+    .bot-av{background:#E6F1FB;color:#185FA5;}
+    .user-av{background:#B5D4F4;color:#0C447C;}
+    .typing span{width:6px;height:6px;border-radius:50%;background:#9ca3af;animation:blink 1.2s infinite;display:inline-block;margin:0 2px;}
+    .typing span:nth-child(2){animation-delay:0.2s;}
+    .typing span:nth-child(3){animation-delay:0.4s;}
+    @keyframes blink{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+    .quick-btns{padding:8px 16px;display:flex;gap:6px;flex-wrap:wrap;background:#fafafa;border-top:1px solid #f0f4f8;}
+    .qbtn{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid #e5e7eb;background:white;color:#6b7280;cursor:pointer;}
+    .qbtn:hover{background:#f0f4f8;color:#1a2332;}
+    .input-row{padding:12px 16px;border-top:1px solid #f0f4f8;display:flex;gap:8px;align-items:center;}
+    .msg-input{flex:1;padding:10px 16px;border-radius:24px;border:1px solid #e5e7eb;background:#f8fafc;font-size:13px;color:#1a2332;outline:none;font-family:'DM Sans',sans-serif;}
+    .msg-input:focus{border-color:#378ADD;}
+    .send-btn{width:36px;height:36px;border-radius:50%;background:#042C53;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .send-btn svg{width:14px;height:14px;fill:white;}
+    .send-btn:disabled{background:#e5e7eb;}
+
+    /* QUIZ PAGE */
+    .quiz-wrap{max-width:600px;margin:0 auto;}
+    .topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .topic-card{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color 0.2s;}
+    .topic-card:hover{border-color:#378ADD;}
+    .topic-card-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+    .topic-card-name{font-size:14px;font-weight:500;color:#1a2332;}
+    .topic-card-sub{font-size:11px;color:#6b7280;margin-top:2px;}
+    .quiz-card{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:24px;}
+    .q-num{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#6b7280;margin-bottom:10px;}
+    .q-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:500;color:#1a2332;line-height:1.4;margin-bottom:20px;}
+    .q-options{display:flex;flex-direction:column;gap:8px;}
+    .q-opt{padding:12px 16px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;cursor:pointer;color:#1a2332;background:white;text-align:left;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;transition:all 0.15s;}
+    .q-opt:hover:not(:disabled){background:#f8fafc;}
+    .q-opt.correct{background:#EAF3DE;border-color:#639922;color:#3B6D11;}
+    .q-opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D;}
+    .opt-label{width:24px;height:24px;border-radius:50%;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+    .q-feedback{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.5;display:none;}
+    .q-feedback.correct{background:#EAF3DE;color:#3B6D11;display:block;}
+    .q-feedback.wrong{background:#FCEBEB;color:#A32D2D;display:block;}
+    .next-btn{margin-top:14px;width:100%;padding:12px;background:#042C53;color:white;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:none;}
+    .next-btn.show{display:block;}
+    .next-btn:hover{background:#185FA5;}
+    .progress-bar-track{height:5px;background:#f0f4f8;border-radius:3px;overflow:hidden;margin-bottom:20px;}
+    .progress-bar-fill{height:100%;background:#185FA5;border-radius:3px;transition:width 0.4s;}
+    .quiz-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .back-btn{font-size:13px;color:#6b7280;cursor:pointer;}
+    .back-btn:hover{color:#1a2332;}
+    .score-pill{font-size:12px;font-weight:500;color:#185FA5;background:#E6F1FB;padding:4px 12px;border-radius:20px;}
+    .result-box{text-align:center;background:white;border:1px solid #e5e7eb;border-radius:12px;padding:32px;}
+    .result-circle{width:100px;height:100px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+    .result-circle.great{background:#EAF3DE;border:3px solid #639922;}
+    .result-circle.ok{background:#FAEEDA;border:3px solid #BA7517;}
+    .result-circle.poor{background:#FCEBEB;border:3px solid #E24B4A;}
+    .result-pct{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;}
+    .result-circle.great .result-pct{color:#3B6D11;}
+    .result-circle.ok .result-pct{color:#854F0B;}
+    .result-circle.poor .result-pct{color:#A32D2D;}
+    .result-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#1a2332;margin-bottom:8px;}
+    .result-sub{font-size:13px;color:#6b7280;margin-bottom:24px;}
+    .result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;}
+    .result-stat{background:#f8fafc;border-radius:8px;padding:12px;}
+    .result-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#1a2332;}
+    .result-stat-label{font-size:11px;color:#6b7280;margin-top:2px;}
+    .result-btns{display:flex;gap:10px;}
+    .result-btn{flex:1;padding:11px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .result-btn.primary{background:#042C53;color:white;border:none;}
+    .result-btn.secondary{background:white;color:#1a2332;border:1px solid #e5e7eb;}
+    .hidden{display:none!important;}
+    .load-box{text-align:center;padding:48px;}
+    .spinner{width:40px;height:40px;border:3px solid #e5e7eb;border-top-color:#185FA5;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* REPORTS PAGE */
+    .rp-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .rp-actions{display:flex;gap:8px;}
+    .rp-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .rp-btn.primary{background:#042C53;color:white;border:none;}
+    .rp-btn.primary:hover{background:#185FA5;}
+    .rp-btn.secondary{background:white;color:#1a2332;border:1px solid #e5e7eb;}
+    .filters{display:flex;gap:8px;margin-bottom:20px;}
+    .filter{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e5e7eb;background:white;color:#6b7280;}
+    .filter.active{background:#042C53;color:white;border-color:#042C53;}
+    .tl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f0f4f8;}
+    .tl-item:last-child{border-bottom:none;}
+    .tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+    .tl-text{font-size:13px;color:#1a2332;line-height:1.4;}
+    .tl-time{font-size:11px;color:#6b7280;margin-top:2px;}
+    .tl-right{font-size:12px;font-weight:500;margin-left:auto;}
+
+    /* LOGIN PAGE */
+    .login-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:24px;}
+    .login-card{background:white;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;display:flex;width:100%;max-width:780px;}
+    .login-left{width:42%;background:#042C53;padding:40px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+    .login-left::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;border:40px solid rgba(55,138,221,0.15);}
+    .login-hero h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:white;line-height:1.3;margin-bottom:12px;position:relative;z-index:1;}
+    .login-hero p{font-size:13px;color:#85B7EB;line-height:1.6;position:relative;z-index:1;}
+    .login-stats{display:flex;gap:20px;position:relative;z-index:1;}
+    .login-stat{border-top:1px solid rgba(55,138,221,0.3);padding-top:10px;}
+    .login-stat-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:white;}
+    .login-stat-label{font-size:11px;color:#85B7EB;margin-top:2px;}
+    .login-right{flex:1;padding:36px;}
+    .tab-row{display:flex;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:28px;}
+    .tab{flex:1;padding:9px;font-size:13px;font-weight:500;border:none;background:transparent;cursor:pointer;color:#6b7280;font-family:'DM Sans',sans-serif;}
+    .tab.active{background:#042C53;color:white;}
+    .form-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#1a2332;margin-bottom:4px;}
+    .form-sub{font-size:12px;color:#6b7280;margin-bottom:20px;}
+    .field{margin-bottom:14px;}
+    .field label{font-size:11px;font-weight:500;color:#6b7280;margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.5px;}
+    .field input{width:100%;padding:10px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#f8fafc;color:#1a2332;font-family:'DM Sans',sans-serif;outline:none;}
+    .field input:focus{border-color:#378ADD;}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .submit-btn{width:100%;padding:12px;background:#042C53;color:white;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:6px;}
+    .submit-btn:hover{background:#185FA5;}
+    .divider{display:flex;align-items:center;gap:10px;margin:14px 0;}
+    .divider span{font-size:11px;color:#6b7280;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:#e5e7eb;}
+    .google-btn{width:100%;padding:10px;border:1px solid #e5e7eb;background:white;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;color:#1a2332;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .role-row{display:flex;gap:8px;margin-bottom:14px;}
+    .role-btn{flex:1;padding:8px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;background:white;color:#6b7280;font-family:'DM Sans',sans-serif;}
+    .role-btn.active{border-color:#378ADD;background:#EFF6FF;color:#0C447C;}
+    .form-panel{display:none;}
+    .form-panel.active{display:block;}
+
+    @media(max-width:768px){
+      .metrics{grid-template-columns:1fr 1fr;}
+      .grid2{grid-template-columns:1fr;}
+      .chat-wrap{flex-direction:column;height:auto;}
+      .chat-sidebar{width:100%;height:auto;}
+      .login-left{display:none;}
+      .topic-grid{grid-template-columns:1fr;}
+      nav{padding:0 16px;}
+      .page{padding:16px;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+    <span class="nav-logo-text">CyberGuard AI</span>
+  </div>
+  <div class="nav-links">
+    <div class="nav-link active" onclick="showPage('dashboard',this)">Dashboard</div>
+    <div class="nav-link" onclick="showPage('chat',this)">Training</div>
+    <div class="nav-link" onclick="showPage('quiz',this)">Quiz</div>
+    <div class="nav-link" onclick="showPage('reports',this)">Reports</div>
+    <div class="nav-link" onclick="showPage('login',this)">Login</div>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar">RS</div>
+    <span class="nav-username">Rahul Sharma</span>
+  </div>
+</nav>
+
+<!-- DASHBOARD PAGE -->
+<div class="page active" id="page-dashboard">
+  <div class="page-title">Company Overview</div>
+  <div class="page-sub">TechCorp Pvt Ltd &nbsp;·&nbsp; March 2026</div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Total Employees</div><div class="metric-val">24</div><div class="metric-sub up">+3 this month</div></div>
+    <div class="metric"><div class="metric-label">Trained</div><div class="metric-val">17</div><div class="metric-sub up">71% complete</div></div>
+    <div class="metric"><div class="metric-label">At Risk</div><div class="metric-val">4</div><div class="metric-sub down">needs attention</div></div>
+    <div class="metric"><div class="metric-label">Avg Score</div><div class="metric-val">78%</div><div class="metric-sub mid">+5% vs last month</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Training progress by module</div>
+      <div class="bar-row"><span class="bar-label">Phishing</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#185FA5;"></div></div><span class="bar-pct">88%</span></div>
+      <div class="bar-row"><span class="bar-label">Malware</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#185FA5;"></div></div><span class="bar-pct">74%</span></div>
+      <div class="bar-row"><span class="bar-label">Passwords</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:#185FA5;"></div></div><span class="bar-pct">91%</span></div>
+      <div class="bar-row"><span class="bar-label">Social Eng.</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#BA7517;"></div></div><span class="bar-pct">55%</span></div>
+      <div class="bar-row"><span class="bar-label">Ransomware</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#E24B4A;"></div></div><span class="bar-pct">42%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Employee status</div>
+      <table class="emp-table">
+        <thead><tr><th>Name</th><th>Progress</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Priya Verma</td><td><div class="mini-bar"><div class="mini-fill" style="width:95%;background:#185FA5;"></div></div></td><td>94%</td><td><span class="badge b-safe">Safe</span></td></tr>
+          <tr><td>Amit Singh</td><td><div class="mini-bar"><div class="mini-fill" style="width:78%;background:#185FA5;"></div></div></td><td>78%</td><td><span class="badge b-safe">Safe</span></td></tr>
+          <tr><td>Neha Gupta</td><td><div class="mini-bar"><div class="mini-fill" style="width:52%;background:#BA7517;"></div></div></td><td>51%</td><td><span class="badge b-mid">Medium</span></td></tr>
+          <tr><td>Rahul Tiwari</td><td><div class="mini-bar"><div class="mini-fill" style="width:23%;background:#E24B4A;"></div></div></td><td>22%</td><td><span class="badge b-risk">At Risk</span></td></tr>
+          <tr><td>Sonia Khanna</td><td><div class="mini-bar"><div class="mini-fill" style="width:88%;background:#185FA5;"></div></div></td><td>86%</td><td><span class="badge b-safe">Safe</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="page-title">AI Security Training</div>
+  <div class="page-sub">Topic choose karo aur AI se seekho</div>
+  <div class="chat-wrap">
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-title">Topics</div>
+      <div class="topic-item active" onclick="setTopic(this,'Phishing')"><div class="topic-icon" style="background:#EFF6FF;">🎣</div><div><div class="topic-name">Phishing</div><div class="topic-pct">88% done</div></div></div>
+      <div class="topic-item" onclick="setTopic(this,'Malware')"><div class="topic-icon" style="background:#FEF2F2;">🦠</div><div><div class="topic-name">Malware</div><div class="topic-pct">74% done</div></div></div>
+      <div class="topic-item" onclick="setTopic(this,'Password Safety')"><div class="topic-icon" style="background:#F0FDF4;">🔑</div><div><div class="topic-name">Passwords</div><div class="topic-pct">91% done</div></div></div>
+      <div class="topic-item" onclick="setTopic(this,'Social Engineering')"><div class="topic-icon" style="background:#FFFBEB;">🎭</div><div><div class="topic-name">Social Eng.</div><div class="topic-pct">55% done</div></div></div>
+      <div class="topic-item" onclick="setTopic(this,'Ransomware')"><div class="topic-icon" style="background:#FDF2F8;">💀</div><div><div class="topic-name">Ransomware</div><div class="topic-pct">42% done</div></div></div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-header-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+        <div><h3>CyberGuard AI Trainer</h3><p id="chat-topic-label">Topic: Phishing</p></div>
+        <div class="online-dot"></div>
+      </div>
+      <div class="messages" id="chat-messages">
+        <div class="msg bot"><div class="msg-av bot-av">CG</div><div class="bubble">Namaste! Main hoon CyberGuard AI. Aaj hum <strong>Phishing</strong> ke baare mein seekhenge. Koi bhi sawaal poochhen! 🛡️</div></div>
+      </div>
+      <div class="quick-btns">
+        <button class="qbtn" onclick="sendQuick('Phishing kya hota hai?')">Phishing kya hai?</button>
+        <button class="qbtn" onclick="sendQuick('Fake email kaise pehchane?')">Fake email</button>
+        <button class="qbtn" onclick="sendQuick('Phishing se kaise bachein?')">Kaise bachein?</button>
+      </div>
+      <div class="input-row">
+        <input class="msg-input" id="chat-input" type="text" placeholder="Sawaal likhein..." onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+        <button class="send-btn" id="chat-send" onclick="sendChatMsg()"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="page" id="page-quiz">
+  <div class="page-title">Security Quiz</div>
+  <div class="page-sub">Topic choose karo — AI questions generate karega!</div>
+  <div class="quiz-wrap">
+    <div id="quiz-topic-screen">
+      <div class="topic-grid">
+        <div class="topic-card" onclick="startQuiz('Phishing')"><div class="topic-card-icon" style="background:#EFF6FF;">🎣</div><div><div class="topic-card-name">Phishing</div><div class="topic-card-sub">Email scams & fake links</div></div></div>
+        <div class="topic-card" onclick="startQuiz('Malware')"><div class="topic-card-icon" style="background:#FEF2F2;">🦠</div><div><div class="topic-card-name">Malware</div><div class="topic-card-sub">Viruses & malicious software</div></div></div>
+        <div class="topic-card" onclick="startQuiz('Password Safety')"><div class="topic-card-icon" style="background:#F0FDF4;">🔑</div><div><div class="topic-card-name">Password Safety</div><div class="topic-card-sub">Strong passwords & 2FA</div></div></div>
+        <div class="topic-card" onclick="startQuiz('Social Engineering')"><div class="topic-card-icon" style="background:#FFFBEB;">🎭</div><div><div class="topic-card-name">Social Engineering</div><div class="topic-card-sub">Manipulation & deception</div></div></div>
+        <div class="topic-card" onclick="startQuiz('Ransomware')"><div class="topic-card-icon" style="background:#FDF2F8;">💀</div><div><div class="topic-card-name">Ransomware</div><div class="topic-card-sub">Data hijacking attacks</div></div></div>
+        <div class="topic-card" onclick="startQuiz('Safe Browsing')"><div class="topic-card-icon" style="background:#ECFDF5;">🌐</div><div><div class="topic-card-name">Safe Browsing</div><div class="topic-card-sub">Secure internet habits</div></div></div>
+      </div>
+    </div>
+    <div id="quiz-load-screen" class="hidden load-box"><div class="spinner"></div><div id="quiz-load-text" style="color:#6b7280;font-size:14px;">Questions generate ho rahe hain...</div></div>
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-topbar">
+        <div class="back-btn" onclick="quizBack()">← Topics</div>
+        <div class="score-pill" id="quiz-score-pill">Score: 0</div>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="quiz-progress" style="width:20%;"></div></div>
+      <div class="quiz-card">
+        <div class="q-num" id="q-num">Question 1 of 5</div>
+        <div class="q-text" id="q-text">Loading...</div>
+        <div class="q-options" id="q-options"></div>
+        <div class="q-feedback" id="q-feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQ()">Next →</button>
+      </div>
+    </div>
+    <div id="quiz-result" class="hidden result-box">
+      <div class="result-circle" id="result-circle"><div class="result-pct" id="result-pct">0%</div></div>
+      <div class="result-title" id="result-title">Quiz Complete!</div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val" id="r-correct">0</div><div class="result-stat-label">Correct</div></div>
+        <div class="result-stat"><div class="result-stat-val" id="r-wrong">0</div><div class="result-stat-label">Wrong</div></div>
+        <div class="result-stat"><div class="result-stat-val" id="r-pct">0%</div><div class="result-stat-label">Score</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="result-btn secondary" onclick="quizBack()">Choose Topic</button>
+        <button class="result-btn primary" onclick="retryQuiz()">Retry Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS PAGE -->
+<div class="page" id="page-reports">
+  <div class="rp-topbar">
+    <div><div class="page-title">Security Reports</div><div class="page-sub">TechCorp Pvt Ltd · March 2026</div></div>
+    <div class="rp-actions">
+      <button class="rp-btn secondary" onclick="showToast('Report link copy ho gaya!')">Share</button>
+      <button class="rp-btn primary" onclick="showToast('PDF export ho gaya!')">Export PDF</button>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="filter active" onclick="setFilter(this)">This Month</button>
+    <button class="filter" onclick="setFilter(this)">Last 3 Months</button>
+    <button class="filter" onclick="setFilter(this)">Last 6 Months</button>
+    <button class="filter" onclick="setFilter(this)">This Year</button>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Overall Score</div><div class="metric-val">78%</div><div class="metric-sub up">↑ +5% from last month</div></div>
+    <div class="metric"><div class="metric-label">Quizzes Taken</div><div class="metric-val">142</div><div class="metric-sub up">↑ +23 this month</div></div>
+    <div class="metric"><div class="metric-label">Trained</div><div class="metric-val">17/24</div><div class="metric-sub up">↑ 3 newly trained</div></div>
+    <div class="metric"><div class="metric-label">Threats Avoided</div><div class="metric-val">6</div><div class="metric-sub down">↓ 2 incidents</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Topic-wise performance</div>
+      <div class="bar-row"><span class="bar-label">Phishing</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#185FA5;"></div></div><span class="bar-pct">88%</span></div>
+      <div class="bar-row"><span class="bar-label">Passwords</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:#185FA5;"></div></div><span class="bar-pct">91%</span></div>
+      <div class="bar-row"><span class="bar-label">Malware</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#185FA5;"></div></div><span class="bar-pct">74%</span></div>
+      <div class="bar-row"><span class="bar-label">Social Eng.</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#BA7517;"></div></div><span class="bar-pct">55%</span></div>
+      <div class="bar-row"><span class="bar-label">Ransomware</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#E24B4A;"></div></div><span class="bar-pct">42%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Security incidents</div>
+      <div class="rp-timeline">
+        <div class="tl-item"><div class="tl-dot" style="background:#E24B4A;margin-top:4px;"></div><div><div class="tl-text">Rahul Tiwari ne suspicious link click kiya</div><div class="tl-time">March 18, 2026</div></div><div class="tl-right" style="color:#A32D2D;">High</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:#BA7517;margin-top:4px;"></div><div><div class="tl-text">Neha Gupta ne weak password use kiya</div><div class="tl-time">March 12, 2026</div></div><div class="tl-right" style="color:#854F0B;">Medium</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:#639922;margin-top:4px;"></div><div><div class="tl-text">Priya Verma ne phishing email report kiya</div><div class="tl-time">March 8, 2026</div></div><div class="tl-right" style="color:#3B6D11;">Resolved</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-left">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:40px;">
+            <div style="width:32px;height:32px;background:#378ADD;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+            <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:white;">CyberGuard AI</span>
+          </div>
+          <div class="login-hero"><h2>Train your team.<br>Stop cyber threats.</h2><p>India's first affordable AI cybersecurity training platform for businesses.</p></div>
+        </div>
+        <div class="login-stats">
+          <div class="login-stat"><div class="login-stat-num">90%</div><div class="login-stat-label">attacks via humans</div></div>
+          <div class="login-stat"><div class="login-stat-num">10x</div><div class="login-stat-label">cheaper</div></div>
+          <div class="login-stat"><div class="login-stat-num">24/7</div><div class="login-stat-label">AI support</div></div>
+        </div>
+      </div>
+      <div class="login-right">
+        <div class="tab-row">
+          <button class="tab active" onclick="switchTab('login-panel','signup-panel',this)">Login</button>
+          <button class="tab" onclick="switchTab('signup-panel','login-panel',this)">Sign Up</button>
+        </div>
+        <div id="login-panel" class="form-panel active">
+          <div class="form-title">Welcome back</div>
+          <div class="form-sub">Login to your CyberGuard dashboard</div>
+          <div class="field"><label>Email</label><input type="email" placeholder="you@company.com"/></div>
+          <div class="field"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+          <button class="submit-btn" onclick="showPage('dashboard',null)">Login to Dashboard</button>
+          <div class="divider"><span>or</span></div>
+          <button class="google-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Continue with Google
+          </button>
+        </div>
+        <div id="signup-panel" class="form-panel">
+          <div class="form-title">Get started free</div>
+          <div class="form-sub">Select your role</div>
+          <div class="role-row">
+            <button class="role-btn active" onclick="setRole(this)">Manager / Admin</button>
+            <button class="role-btn" onclick="setRole(this)">Employee</button>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>First name</label><input placeholder="Rahul"/></div>
+            <div class="field"><label>Last name</label><input placeholder="Sharma"/></div>
+          </div>
+          <div class="field"><label>Work email</label><input type="email" placeholder="rahul@company.com"/></div>
+          <div class="field"><label>Company name</label><input placeholder="Your Company Pvt Ltd"/></div>
+          <div class="field"><label>Password</label><input type="password" placeholder="Min 8 characters"/></div>
+          <button class="submit-btn" onclick="showPage('dashboard',null)">Create Free Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:20px;right:20px;background:#042C53;color:white;padding:10px 18px;border-radius:8px;font-size:13px;display:none;z-index:999;">✓ Done!</div>
+
+<script>
+// Navigation
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) { document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); el.classList.add('active'); }
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+// Login tabs
+function switchTab(show, hide, btn) {
+  document.getElementById(show).classList.add('active');
+  document.getElementById(hide).classList.remove('active');
+  btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setRole(btn) { btn.parentElement.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+// Filter
+function setFilter(btn) { btn.parentElement.querySelectorAll('.filter').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+// Chat
+const SYSTEM = `You are CyberGuard AI, a friendly cybersecurity trainer for Indian business employees. Teach in Hinglish (Hindi + English mix). Keep answers to 3-4 sentences. End with one practical tip. Be warm and encouraging.`;
+let chatHistory = [];
+let chatTopic = 'Phishing';
+
+function setTopic(el, topic) {
+  document.querySelectorAll('.topic-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  chatTopic = topic;
+  chatHistory = [];
+  document.getElementById('chat-topic-label').textContent = 'Topic: ' + topic;
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  addChatMsg('bot', `Ab hum <strong>${topic}</strong> ke baare mein baat karenge! Koi bhi sawaal poochhen 🛡️`);
+}
+
+function addChatMsg(role, html) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role==='user'?'user':'bot');
+  const av = document.createElement('div');
+  av.className = 'msg-av ' + (role==='user'?'user-av':'bot-av');
+  av.textContent = role==='user'?'You':'CG';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = html;
+  div.appendChild(av); div.appendChild(bubble);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendQuick(t) { document.getElementById('chat-input').value=t; await sendChatMsg(); }
+
+async function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  document.getElementById('chat-send').disabled = true;
+  addChatMsg('user', text);
+  chatHistory.push({role:'user', content:`Topic: ${chatTopic}. Question: ${text}`});
+  const typingDiv = document.createElement('div');
+  typingDiv.className='msg bot'; typingDiv.id='typing';
+  typingDiv.innerHTML='<div class="msg-av bot-av">CG</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+  document.getElementById('chat-messages').appendChild(typingDiv);
+  document.getElementById('chat-messages').scrollTop=99999;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:chatHistory})});
+    const data = await res.json();
+    const reply = data.content.map(c=>c.text||'').join('');
+    chatHistory.push({role:'assistant',content:reply});
+    document.getElementById('typing')?.remove();
+    addChatMsg('bot', reply);
+  } catch(e) {
+    document.getElementById('typing')?.remove();
+    addChatMsg('bot','Kuch error aaya, dobara try karo!');
+  }
+  document.getElementById('chat-send').disabled=false;
+  input.focus();
+}
+
+// Quiz
+let questions=[], currentQ=0, quizScore=0, quizAnswered=false, quizTopic='';
+
+async function startQuiz(topic) {
+  quizTopic=topic;
+  document.getElementById('quiz-topic-screen').classList.add('hidden');
+  document.getElementById('quiz-load-screen').classList.remove('hidden');
+  document.getElementById('quiz-load-text').textContent=`AI ${topic} ke questions bana raha hai...`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`Generate exactly 5 multiple choice questions about "${topic}" in cybersecurity for Indian employees. Hinglish language. Return ONLY a JSON array, no markdown. Format: [{"q":"question","options":["A","B","C","D"],"correct":0,"explanation":"brief explanation"}]`}]})});
+    const data = await res.json();
+    let text = data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    questions=JSON.parse(text);
+    currentQ=0; quizScore=0; quizAnswered=false;
+    document.getElementById('quiz-load-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    renderQ();
+  } catch(e) {
+    document.getElementById('quiz-load-text').textContent='Error aaya, dobara try karo!';
+  }
+}
+
+function renderQ() {
+  const q=questions[currentQ]; quizAnswered=false;
+  document.getElementById('q-num').textContent=`Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('quiz-progress').style.width=`${((currentQ+1)/questions.length)*100}%`;
+  document.getElementById('quiz-score-pill').textContent=`Score: ${quizScore}`;
+  const fb=document.getElementById('q-feedback'); fb.className='q-feedback'; fb.textContent='';
+  document.getElementById('next-btn').classList.remove('show');
+  const opts=document.getElementById('q-options'); opts.innerHTML='';
+  ['A','B','C','D'].forEach((lbl,i)=>{
+    const btn=document.createElement('button');
+    btn.className='q-opt';
+    btn.innerHTML=`<span class="opt-label">${lbl}</span>${q.options[i]}`;
+    btn.onclick=()=>selectQ(i,btn);
+    opts.appendChild(btn);
+  });
+}
+
+function selectQ(idx,btn) {
+  if(quizAnswered) return; quizAnswered=true;
+  const q=questions[currentQ];
+  document.querySelectorAll('.q-opt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('q-feedback');
+  if(idx===q.correct){btn.classList.add('correct');quizScore++;fb.className='q-feedback correct';fb.textContent='✓ Sahi jawab! '+(q.explanation||'');}
+  else{btn.classList.add('wrong');document.querySelectorAll('.q-opt')[q.correct].classList.add('correct');fb.className='q-feedback wrong';fb.textContent='✗ Galat! Sahi: '+q.options[q.correct]+'. '+(q.explanation||'');}
+  document.getElementById('quiz-score-pill').textContent=`Score: ${quizScore}`;
+  const nb=document.getElementById('next-btn'); nb.classList.add('show');
+  nb.textContent=currentQ<questions.length-1?'Next Question →':'Result Dekho 🎯';
+}
+
+function nextQ(){currentQ++;if(currentQ>=questions.length){showResult();}else{renderQ();}}
+
+function showResult(){
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('quiz-result').classList.remove('hidden');
+  const pct=Math.round((quizScore/questions.length)*100);
+  document.getElementById('result-pct').textContent=pct+'%';
+  document.getElementById('r-correct').textContent=quizScore;
+  document.getElementById('r-wrong').textContent=questions.length-quizScore;
+  document.getElementById('r-pct').textContent=pct+'%';
+  const circle=document.getElementById('result-circle');
+  if(pct>=80){circle.className='result-circle great';document.getElementById('result-title').textContent='Shabash bhai! 🎉';document.getElementById('result-sub').textContent='Tumhara cybersecurity knowledge bahut strong hai!';}
+  else if(pct>=50){circle.className='result-circle ok';document.getElementById('result-title').textContent='Theek hai, aur practice karo!';document.getElementById('result-sub').textContent='Training chatbot se aur seekho!';}
+  else{circle.className='result-circle poor';document.getElementById('result-title').textContent='Zyada practice chahiye!';document.getElementById('result-sub').textContent='Koi baat nahi — chatbot se training lo!';}
+}
+
+function retryQuiz(){document.getElementById('quiz-result').classList.add('hidden');startQuiz(quizTopic);}
+function quizBack(){
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('quiz-result').classList.add('hidden');
+  document.getElementById('quiz-load-screen').classList.add('hidden');
+  document.getElementById('quiz-topic-screen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
